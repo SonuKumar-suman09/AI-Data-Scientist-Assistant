@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.coverage
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# Generated data and reports
+*.pkl
+*.joblib
+*.pdf
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
