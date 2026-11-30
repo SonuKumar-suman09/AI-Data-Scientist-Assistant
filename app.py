@@ -14,7 +14,20 @@ st.markdown("""
 [data-testid="stSidebar"] { background:#0d1322; border-right:1px solid var(--line); min-width:260px; max-width:300px; }
 [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p { color:var(--muted); }
 
-.nav-group-label { color:#7e8da6; font-size:.65rem; font-weight:750; letter-spacing:.16em; text-transform:uppercase; margin:14px 0 4px 10px; }
+[data-testid="stSidebar"] { background:linear-gradient(180deg,#0b1120 0%,#0e1628 54%,#0b1120 100%); }
+[data-testid="stSidebar"] [data-testid="stSidebarContent"] { padding-top:.55rem; }
+.sidebar-brand {
+ position:sticky; top:0; z-index:30; display:flex; align-items:center; gap:12px;
+ min-height:76px; margin:-.15rem 0 16px; padding:10px 8px;
+ background:linear-gradient(180deg,#0b1120 0%,rgba(11,17,32,.97) 78%,rgba(11,17,32,.88) 100%);
+ border-bottom:1px solid rgba(124,145,177,.16); backdrop-filter:blur(12px);
+}
+.sidebar-brand-mark { width:42px; height:42px; flex:0 0 42px; filter:drop-shadow(0 4px 10px rgba(255,128,103,.14)); }
+.sidebar-brand-copy { min-width:0; }
+.sidebar-brand-title { color:#f5f2ed; font-size:17px; line-height:1.15; font-weight:760; letter-spacing:-.02em; }
+.sidebar-brand-tag { margin-top:5px; color:#9daac0; font-size:9px; letter-spacing:.2em; font-weight:650; }
+.nav-group-label { color:#71819a; font-size:.63rem; font-weight:750; letter-spacing:.16em; text-transform:uppercase; margin:16px 0 5px 10px; }
+[data-testid="stSidebar"] div[data-testid="stButton"] { margin:.1rem 0; }
 [data-testid="stSidebar"] div[data-testid="stRadio"] { margin-bottom:2px; }
 .hero-kicker { display:inline-block; margin:.55rem 0 .35rem; color:var(--mint); letter-spacing:.18em; text-transform:uppercase; font-size:.75rem; font-weight:700; }
 p.hero-title { font-size:clamp(2.65rem,4.4vw,4.1rem) !important; line-height:1.04 !important; letter-spacing:-.055em !important; color:#f5f2ed !important; font-weight:800 !important; margin:.55rem 0 .85rem !important; }
@@ -132,12 +145,17 @@ def _load_demo_dataset() -> None:
 
 # Sidebar Navigation Header
 st.sidebar.markdown("""
-<div style='display:flex; align-items:center; gap:12px; margin:4px 0 18px 8px;'>
-    <span style='font-size:26px; flex:0 0 auto;'>🪸</span>
-    <div style='min-width:0;'>
-        <div style='font-size:18px; line-height:1.2; font-weight:750; color:#f5f2ed; white-space:nowrap;'>Signal Studio</div>
-        <div style='margin-top:4px; color:#9daac0; font-size:10px; letter-spacing:.14em;'>DATA · DECODED</div>
-    </div>
+<div class="sidebar-brand">
+  <svg class="sidebar-brand-mark" viewBox="0 0 48 48" role="img" aria-label="Signal Studio coral mark">
+    <path d="M23 39V25M23 29L15 21M23 31L31 23M23 24L19 15M23 25L28 13M15 21L11 17M15 21L14 28M31 23L36 18M31 23L32 30M19 15L16 11M28 13L31 9" fill="none" stroke="#ff9a55" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M8 39H39M11 35L7 34M35 35L40 33M18 39L15 43M30 39L34 43" fill="none" stroke="#78c8f1" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="11" cy="28" r="2" fill="#b8a8ff"/><circle cx="36" cy="29" r="2" fill="#b8a8ff"/>
+    <circle cx="19" cy="10" r="1.6" fill="#ff8067"/><circle cx="34" cy="12" r="1.5" fill="#78c8f1"/>
+  </svg>
+  <div class="sidebar-brand-copy">
+    <div class="sidebar-brand-title">Signal Studio</div>
+    <div class="sidebar-brand-tag">DATA · DECODED</div>
+  </div>
 </div>
 """, unsafe_allow_html=True)
 
