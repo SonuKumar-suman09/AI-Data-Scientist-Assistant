@@ -16,11 +16,14 @@ st.markdown("""
 
 [data-testid="stSidebar"] { background:linear-gradient(180deg,#0b1120 0%,#0e1628 54%,#0b1120 100%); }
 [data-testid="stSidebar"] [data-testid="stSidebarContent"] { padding-top:.55rem; }
-.sidebar-brand {
- position:sticky; top:0; z-index:30; display:flex; align-items:center; gap:12px;
- min-height:76px; margin:-.15rem 0 16px; padding:10px 8px;
+[data-testid="stSidebar"] [data-testid="stElementContainer"]:has(.sidebar-brand) {
+ position:sticky !important; top:0; z-index:40; margin:0 0 16px;
  background:linear-gradient(180deg,#0b1120 0%,rgba(11,17,32,.97) 78%,rgba(11,17,32,.88) 100%);
- border-bottom:1px solid rgba(124,145,177,.16); backdrop-filter:blur(12px);
+}
+.sidebar-brand {
+ position:relative; display:flex; align-items:center; gap:12px;
+ min-height:76px; margin:-.15rem 0 0; padding:10px 8px;
+ background:transparent; border-bottom:1px solid rgba(124,145,177,.16); backdrop-filter:blur(12px);
 }
 .sidebar-brand-mark { width:42px; height:42px; flex:0 0 42px; filter:drop-shadow(0 4px 10px rgba(255,128,103,.14)); }
 .sidebar-brand-copy { min-width:0; }
