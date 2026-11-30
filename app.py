@@ -1,176 +1,49 @@
 import streamlit as st
 import pandas as pd
 import numpy as np
-# Deferred imports for faster app load
-import io
-import base64
 import pickle
-import os
 
-st.set_page_config(page_title="AI Data Scientist Assistant", layout="wide", page_icon="🤖")
+st.set_page_config(page_title="Signal Studio | AI Data Scientist", layout="wide", page_icon="🪸", initial_sidebar_state="expanded")
 
-# Custom CSS for Pixel-Perfect Modern SaaS Theme
+# Signal Studio visual system: editorial midnight canvas with coral + mint accents.
 st.markdown("""
 <style>
-    /* Global Theme Overrides */
-    .stApp {
-        background-color: #0F172A;
-    }
-    
-    /* Sidebar Width & Polish */
-    [data-testid="stSidebar"] {
-        min-width: 280px !important;
-        max-width: 300px !important;
-    }
-    
-    /* Hide native radio circles */
-    div[role="radiogroup"] > label > div:first-child {
-        display: none !important;
-    }
-
-    /* Base menu item layout */
-    div[role="radiogroup"] > label {
-        padding: 0px 16px !important;
-        border-radius: 8px !important;
-        margin-bottom: 6px !important;
-        min-height: 44px !important;
-        display: flex !important;
-        align-items: center !important;
-        background-color: transparent !important;
-        transition: background-color 0.2s ease !important;
-        cursor: pointer !important;
-    }
-
-    /* Menu item hover effect */
-    div[role="radiogroup"] > label:hover {
-        background-color: #1E293B !important;
-    }
-
-    /* Menu item text styling */
-    div[role="radiogroup"] > label p {
-        font-size: 15px !important;
-        font-weight: 500 !important;
-        color: #F8FAFC !important;
-    }
-
-    /* Active item (Blue highlight) */
-    div[role="radiogroup"] > label:has(input:checked) {
-        background-color: #3B82F6 !important;
-    }
-
-    /* Category Headers: 2nd, 6th, 9th, 13th items */
-    div[role="radiogroup"] > label:nth-child(2),
-    div[role="radiogroup"] > label:nth-child(6),
-    div[role="radiogroup"] > label:nth-child(9),
-    div[role="radiogroup"] > label:nth-child(13) {
-        pointer-events: none !important;
-        background-color: transparent !important;
-        margin-top: 16px !important; 
-        min-height: auto !important;
-        padding: 0px 16px !important;
-        margin-bottom: 8px !important;
-    }
-
-    /* Category Headers Text Styling */
-    div[role="radiogroup"] > label:nth-child(2) p,
-    div[role="radiogroup"] > label:nth-child(6) p,
-    div[role="radiogroup"] > label:nth-child(9) p,
-    div[role="radiogroup"] > label:nth-child(13) p {
-        font-size: 13px !important; 
-        text-transform: uppercase !important;
-        color: #9CA3AF !important;
-        font-weight: 700 !important;
-    }
-
-    /* Hero Text */
-    .hero-title {
-        font-size: 3.5rem;
-        font-weight: 800;
-        color: #F8FAFC;
-        margin-bottom: 0;
-        line-height: 1.2;
-    }
-    .hero-subtitle {
-        font-size: 1.5rem;
-        color: #3B82F6;
-        font-weight: 600;
-        margin-top: 10px;
-        margin-bottom: 20px;
-    }
-    .hero-text {
-        font-size: 1.2rem;
-        color: #94A3B8;
-        margin-bottom: 2rem;
-        line-height: 1.6;
-    }
-    
-    /* Feature Cards */
-    .feature-card {
-        background-color: #1E293B;
-        padding: 1.5rem;
-        border-radius: 12px;
-        border: 1px solid #334155;
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-        margin-bottom: 1rem;
-        height: 100%;
-    }
-    .feature-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
-        border-color: #3B82F6;
-    }
-    .card-icon {
-        font-size: 2.5rem;
-        margin-bottom: 1rem;
-    }
-    .card-title {
-        font-size: 1.25rem;
-        font-weight: 700;
-        color: #F8FAFC;
-        margin-bottom: 0.5rem;
-    }
-    .card-text {
-        color: #94A3B8;
-        font-size: 0.95rem;
-        line-height: 1.4;
-    }
-    
-    /* Stats */
-    .stat-box {
-        text-align: center;
-        padding: 1.5rem;
-        background-color: #1E293B;
-        border-radius: 12px;
-        border: 1px solid #334155;
-    }
-    .stat-num {
-        font-size: 2.5rem;
-        font-weight: 900;
-        color: #22C55E;
-    }
-    .stat-label {
-        font-size: 1rem;
-        font-weight: 600;
-        color: #94A3B8;
-        margin-top: 5px;
-    }
-    
-    /* Workflow */
-    .workflow-step {
-        text-align: center;
-        padding: 1rem;
-        background-color: #1E293B;
-        border-radius: 8px;
-        border: 1px solid #334155;
-        font-weight: 600;
-        color: #F8FAFC;
-    }
-    .workflow-arrow {
-        text-align: center;
-        font-size: 1.8rem;
-        color: #3B82F6;
-        margin-top: 5px;
-    }
+:root { --ink:#0b1020; --panel:#121a2d; --panel-2:#18233a; --line:#293650; --muted:#9daac0; --paper:#f3f5fa; --coral:#ff8067; --mint:#82e0c1; --lavender:#b8a8ff; }
+.stApp { background: radial-gradient(ellipse at 78% 8%, #202747 0, #10172a 35%, #0b1020 74%); color:var(--paper); }
+.block-container { max-width:1440px; padding-top:2.1rem; padding-bottom:4rem; }
+[data-testid="stSidebar"] { background:#0d1322; border-right:1px solid var(--line); min-width:260px; max-width:300px; }
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p { color:var(--muted); }
+div[role="radiogroup"] > label { border:1px solid transparent; border-radius:10px; padding:7px 10px; transition:all .18s ease; }
+div[role="radiogroup"] > label:hover { background:#18233a; border-color:#293650; }
+div[role="radiogroup"] > label:has(input:checked) { background:#28253a; border-color:#52445b; }
+div[role="radiogroup"] > label:has(input:checked) p { color:#ff9b84 !important; font-weight:700; }
+div[role="radiogroup"] > label p { color:#dce3ef; font-size:14px; }
+.hero-kicker { display:inline-block; color:var(--mint); letter-spacing:.18em; text-transform:uppercase; font-size:.75rem; font-weight:700; }
+.hero-title { font-size:clamp(2.5rem,5.4vw,4.8rem); line-height:1.02; letter-spacing:-.06em; color:#f5f2ed; font-weight:780; margin:.55rem 0 .85rem; }
+.hero-title span { color:var(--coral); }
+.hero-copy { color:#aeb9cc; font-size:1.08rem; line-height:1.75; max-width:44rem; }
+.hero-art { min-height:315px; border:1px solid #35425d; border-radius:24px; overflow:hidden; background:linear-gradient(145deg,rgba(30,42,67,.94),rgba(15,22,39,.8)); padding:1.2rem; }
+.hero-art-label { color:#aeb9cc; font-size:.78rem; letter-spacing:.12em; text-transform:uppercase; }
+.stat-box,.feature-card,.workflow-step { background:linear-gradient(150deg,#172239,#121a2d); border:1px solid #293650; border-radius:16px; }
+.stat-box { text-align:left; padding:1.2rem 1.35rem; }
+.stat-num { color:var(--mint); font-size:2rem; font-weight:800; letter-spacing:-.04em; }
+.stat-label { color:#9daac0; font-size:.84rem; margin-top:.2rem; }
+.feature-card { padding:1.25rem; min-height:165px; transition:transform .2s,border-color .2s; }
+.feature-card:hover { transform:translateY(-3px); border-color:#756786; }
+.card-icon { font-size:1.8rem; margin-bottom:.75rem; }
+.card-title { color:#f3f5fa; font-size:1.05rem; font-weight:700; margin-bottom:.4rem; }
+.card-text { color:#9daac0; font-size:.9rem; line-height:1.55; }
+.workflow-step { padding:1rem .75rem; text-align:center; color:#e6eaf2; font-size:.9rem; }
+.workflow-step span { display:block; color:var(--coral); font-size:.7rem; letter-spacing:.12em; margin-bottom:.35rem; }
+div.stButton > button[kind="primary"] { background:var(--coral); border-color:var(--coral); color:#151624; font-weight:750; border-radius:10px; }
+div.stButton > button[kind="primary"]:hover { background:#ff9a84; border-color:#ff9a84; color:#151624; }
+div.stButton > button { border-radius:10px; }
+[data-testid="stMetric"] { background:#151f33; border:1px solid #2c3953; border-radius:14px; padding:14px 16px; }
+[data-testid="stMetricLabel"] { color:#aeb9cc !important; }
+[data-testid="stMetricValue"] { color:#f4f2ed !important; }
+h1,h2,h3 { letter-spacing:-.035em; color:#f5f2ed; }
+[data-testid="stTabs"] button[aria-selected="true"] { color:#ff9b84; }
+@media (max-width:760px) { .block-container {padding:1.2rem 1rem 3rem;} .hero-art {min-height:220px;} }
 </style>
 """, unsafe_allow_html=True)
 
@@ -180,36 +53,65 @@ for key in session_keys:
     if key not in st.session_state:
         st.session_state[key] = None
 
+
+def _navigate_to(page: str) -> None:
+    st.session_state.nav_choice = page
+
+
+def _load_demo_dataset() -> None:
+    rng = np.random.default_rng(24)
+    rows = 360
+    age = rng.integers(18, 71, rows)
+    visits = np.clip(rng.poisson(5, rows) + 1, 1, 18)
+    spend = np.round(np.clip(rng.gamma(3.2, 42, rows) + visits * 13 - age * .22, 8, 520), 2)
+    tier = pd.cut(spend, bins=[0, 90, 190, 1000], labels=["Starter", "Core", "Plus"]).astype(str)
+    demo = pd.DataFrame({
+        "customer_age": age,
+        "monthly_visits": visits,
+        "monthly_spend": spend,
+        "membership_tier": tier,
+        "renewed": np.where((visits + spend / 45 + rng.normal(0, 2, rows)) > 8, "Yes", "No"),
+    })
+    st.session_state.df = demo
+    st.session_state.clean_df = demo.copy()
+    for key in ["model", "X_train", "X_test", "y_test", "y_pred", "target_col", "task_type", "features"]:
+        st.session_state[key] = None
+    st.session_state.nav_choice = "📈  Exploratory Analysis"
+
+
 # Sidebar Navigation Header
 st.sidebar.markdown("""
 <div style='display: flex; align-items: center; margin-bottom: 10px; margin-left: 12px;'>
-    <span style='font-size: 24px; margin-right: 10px;'>🤖</span>
-    <span style='font-size: 18px; font-weight: bold; color: white;'>AI Data Scientist</span>
+    <span style='font-size: 24px; margin-right: 10px;'>🪸</span>
+    <span style='font-size: 18px; font-weight: bold; color: white;'>Signal Studio</span>
+<div style='margin:2px 0 0 46px; color:#9daac0; font-size:11px; letter-spacing:.08em;'>DATA, DECODED</div>
 </div>
 """, unsafe_allow_html=True)
 
-# Navigation Options
+# Navigation: only real destinations belong in the control.
 navigation_options = [
     "🏠  Home",
-    "DATA", # index 2
     "📂  Upload Dataset",
     "🧹  Data Cleaning",
     "⚙️  Feature Engineering",
-    "ANALYSIS", # index 6
     "📈  Exploratory Analysis",
     "📉  Interactive Charts",
-    "MODELING", # index 9
     "🧠  Machine Learning",
     "⚖️  Model Comparison",
     "🎯  Predictions",
-    "INSIGHTS", # index 13
     "🔍  Explainable AI",
     "💡  AI Insights",
     "📄  PDF Report",
-    "⬇️  Download Results"
+    "⬇️  Download Results",
 ]
-
-choice_raw = st.sidebar.radio("", navigation_options, label_visibility="collapsed")
+if "nav_choice" not in st.session_state:
+    st.session_state.nav_choice = navigation_options[0]
+choice_raw = st.sidebar.radio(
+    "Workspace",
+    navigation_options,
+    key="nav_choice",
+    label_visibility="collapsed",
+)
 choice = choice_raw.strip()
 
 # --- Sidebar Footer ---
@@ -219,162 +121,104 @@ st.sidebar.markdown("""
     <p style='color: #94A3B8; font-size: 12px; margin-bottom: 5px;'>Built with</p>
     <p style='font-size: 12px;'>🐍 Python | ⚡ Streamlit<br>📊 Plotly | 🤖 Scikit-learn | 🧠 SHAP</p>
     <br>
-    <p style='color: #94A3B8; font-size: 12px;'>Developed by<br><b style='color: #3B82F6; font-size: 14px;'>Sonu Kumar Suman</b></p>
+    <p style='color: #94A3B8; font-size: 12px;'>A data workbench by<br><b style='color: #ff9b84; font-size: 14px;'>Sonu Kumar Suman</b></p>
 </div>
 """, unsafe_allow_html=True)
 
 # ----------------- ROUTING -----------------
 
-if choice in ["DATA", "ANALYSIS", "MODELING", "INSIGHTS"]:
-    st.stop() # Prevents doing anything if they somehow bypass the pointer-events
-
-# --- ACTUAL PAGES ---
 if choice == "🏠  Home":
-    col1, col2 = st.columns([1.2, 1])
-    
-    with col1:
-        st.markdown("<p class='hero-title'>🤖 AI Data Scientist Assistant</p>", unsafe_allow_html=True)
-        st.markdown("<p class='hero-subtitle'>Analyze • Visualize • Predict • Explain</p>", unsafe_allow_html=True)
-        st.markdown("<p class='hero-text'>Upload any dataset and build machine learning models without writing a single line of code.</p>", unsafe_allow_html=True)
-        
-        btn_col1, btn_col2 = st.columns(2)
-        with btn_col1:
-            st.markdown("""
-            <style>
-            .primary-btn button {
-                background-color: #3B82F6 !important;
-                color: white !important;
-                border: none !important;
-                border-radius: 8px !important;
-                font-size: 1.1rem !important;
-                padding: 0.6rem 0 !important;
-                transition: all 0.3s ease !important;
-            }
-            .primary-btn button:hover {
-                background-color: #2563EB !important;
-                transform: translateY(-2px);
-                box-shadow: 0 4px 14px 0 rgba(59, 130, 246, 0.39) !important;
-            }
-            </style>
-            """, unsafe_allow_html=True)
-            st.markdown("<div class='primary-btn'>", unsafe_allow_html=True)
-            st.button("🚀 Get Started (Upload Dataset)", use_container_width=True)
-            st.markdown("</div>", unsafe_allow_html=True)
-            
-        with btn_col2:
-            st.markdown("""
-            <style>
-            .secondary-btn button {
-                background-color: transparent !important;
-                color: #22C55E !important;
-                border: 2px solid #22C55E !important;
-                border-radius: 8px !important;
-                font-size: 1.1rem !important;
-                padding: 0.6rem 0 !important;
-                transition: all 0.3s ease !important;
-            }
-            .secondary-btn button:hover {
-                background-color: rgba(34, 197, 94, 0.1) !important;
-                transform: translateY(-2px);
-            }
-            </style>
-            """, unsafe_allow_html=True)
-            st.markdown("<div class='secondary-btn'>", unsafe_allow_html=True)
-            if st.button("🧪 Try Sample Dataset", use_container_width=True):
-                with st.spinner("Loading synthetic dataset..."):
-                    try:
-                        url = "https://raw.githubusercontent.com/datasciencedojo/datasets/master/titanic.csv"
-                        sample_df = pd.read_csv(url)
-                        
-                        st.session_state.df = sample_df
-                        st.session_state.clean_df = st.session_state.df.copy()
-                        st.success("Sample Dataset Loaded! Go to 'Data Cleaning' or 'EDA' to begin.")
-                    except Exception as e:
-                        st.error(f"Error loading sample: {e}")
-            st.markdown("</div>", unsafe_allow_html=True)
-                        
-    with col2:
-        img_path = r"C:\Users\sonuk\.gemini\antigravity\brain\03924af6-b6ad-433d-ace3-d3a01203cfeb\ai_data_dashboard_hero_1783254914728.png"
-        if os.path.exists(img_path):
-            st.image(img_path, use_column_width=True)
-        else:
-            st.markdown("""
-            <div style="background-color: #1E293B; height: 300px; border-radius: 12px; display: flex; align-items: center; justify-content: center; border: 2px dashed #3B82F6;">
-                <span style="font-size: 5rem;">🤖📊🧠</span>
-            </div>
-            """, unsafe_allow_html=True)
-            
-    st.markdown("<br>", unsafe_allow_html=True)
-    
-    # Stats Section
-    s1, s2, s3, s4 = st.columns(4)
-    with s1: st.markdown("<div class='stat-box'><div class='stat-num'>100+</div><div class='stat-label'>Datasets Supported</div></div>", unsafe_allow_html=True)
-    with s2: st.markdown("<div class='stat-box'><div class='stat-num'>15+</div><div class='stat-label'>ML Algorithms</div></div>", unsafe_allow_html=True)
-    with s3: st.markdown("<div class='stat-box'><div class='stat-num'>30+</div><div class='stat-label'>Chart Types</div></div>", unsafe_allow_html=True)
-    with s4: st.markdown("<div class='stat-box'><div class='stat-num'>5</div><div class='stat-label'>Export Formats</div></div>", unsafe_allow_html=True)
-    
-    st.markdown("<br><hr style='border-color: #334155;'><br>", unsafe_allow_html=True)
-    
-    # Feature Cards Section
-    c1, c2, c3, c4 = st.columns(4)
-    with c1:
+    st.markdown("<span class='hero-kicker'>SIGNAL STUDIO &nbsp; / &nbsp; YOUR DATA WORKSPACE</span>", unsafe_allow_html=True)
+    hero_copy, hero_art = st.columns([1.08, .92], gap="large")
+    with hero_copy:
+        st.markdown("<p class='hero-title'>Find the signal<br>inside your <span>data.</span></p>", unsafe_allow_html=True)
+        st.markdown("<p class='hero-copy'>A calm, guided workspace to inspect data, discover patterns, train models and understand what they are telling you.</p>", unsafe_allow_html=True)
+        action, sample = st.columns([1.05, 1])
+        with action:
+            st.button(
+                "Start with a dataset  →",
+                type="primary",
+                on_click=_navigate_to,
+                args=("📂  Upload Dataset",),
+                use_container_width=True,
+            )
+        with sample:
+            st.button(
+                "✦  Explore the demo",
+                on_click=_load_demo_dataset,
+                use_container_width=True,
+            )
+        st.caption("No sign-up · Demo data is generated locally · CSV and Excel supported")
+    with hero_art:
         st.markdown("""
-        <div class='feature-card'>
-            <div class='card-icon'>📂</div>
-            <div class='card-title'>Upload Dataset</div>
-            <div class='card-text'>Securely import your CSV & Excel files for instant data processing.</div>
-        </div>
-        """, unsafe_allow_html=True)
-    with c2:
-        st.markdown("""
-        <div class='feature-card'>
-            <div class='card-icon'>📊</div>
-            <div class='card-title'>Data Visualization</div>
-            <div class='card-text'>Generate automated statistics and 50+ interactive Plotly charts.</div>
-        </div>
-        """, unsafe_allow_html=True)
-    with c3:
-        st.markdown("""
-        <div class='feature-card'>
-            <div class='card-icon'>🤖</div>
-            <div class='card-title'>Machine Learning</div>
-            <div class='card-text'>Train powerful Regression & Classification models effortlessly.</div>
-        </div>
-        """, unsafe_allow_html=True)
-    with c4:
-        st.markdown("""
-        <div class='feature-card'>
-            <div class='card-icon'>🧠</div>
-            <div class='card-title'>Explainable AI</div>
-            <div class='card-text'>Understand underlying model decisions using advanced SHAP visualizers.</div>
-        </div>
-        """, unsafe_allow_html=True)
-        
-    st.markdown("<br><hr style='border-color: #334155;'><br>", unsafe_allow_html=True)
-    
-    # Workflow Section
-    st.markdown("### 🔄 How it Works", unsafe_allow_html=True)
-    w1, arrow1, w2, arrow2, w3, arrow3, w4, arrow4, w5 = st.columns([2,1,2,1,2,1,2,1,2])
-    with w1: st.markdown("<div class='workflow-step'>📂<br>Upload</div>", unsafe_allow_html=True)
-    with arrow1: st.markdown("<div class='workflow-arrow'>➔</div>", unsafe_allow_html=True)
-    with w2: st.markdown("<div class='workflow-step'>🧹<br>Clean & Eng</div>", unsafe_allow_html=True)
-    with arrow2: st.markdown("<div class='workflow-arrow'>➔</div>", unsafe_allow_html=True)
-    with w3: st.markdown("<div class='workflow-step'>📊<br>Explore</div>", unsafe_allow_html=True)
-    with arrow3: st.markdown("<div class='workflow-arrow'>➔</div>", unsafe_allow_html=True)
-    with w4: st.markdown("<div class='workflow-step'>🤖<br>Train Models</div>", unsafe_allow_html=True)
-    with arrow4: st.markdown("<div class='workflow-arrow'>➔</div>", unsafe_allow_html=True)
-    with w5: st.markdown("<div class='workflow-step'>📄<br>Insights</div>", unsafe_allow_html=True)
+<div class="hero-art">
+  <div class="hero-art-label">A living picture of your data</div>
+  <svg viewBox="0 0 620 300" role="img" aria-label="Illustration of data signals flowing into an insight chart" style="width:100%;height:auto;margin-top:10px">
+    <defs>
+      <linearGradient id="signalFill" x1="0" x2="1"><stop offset="0" stop-color="#ff8067"/><stop offset="1" stop-color="#b8a8ff"/></linearGradient>
+      <linearGradient id="areaFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#82e0c1" stop-opacity=".32"/><stop offset="1" stop-color="#82e0c1" stop-opacity="0"/></linearGradient>
+    </defs>
+    <g stroke="#34415b" stroke-width="1"><path d="M58 60H568M58 110H568M58 160H568M58 210H568M58 260H568"/><path d="M110 38V260M210 38V260M310 38V260M410 38V260M510 38V260"/></g>
+    <path d="M60 226 C115 209,124 151,174 177 S242 205,280 142 S345 166,385 116 S450 130,485 78 S535 91,568 48 L568 260 L60 260Z" fill="url(#areaFill)"/>
+    <path d="M60 226 C115 209,124 151,174 177 S242 205,280 142 S345 166,385 116 S450 130,485 78 S535 91,568 48" fill="none" stroke="url(#signalFill)" stroke-width="5" stroke-linecap="round"/>
+    <g fill="#ff8067" stroke="#172239" stroke-width="5"><circle cx="174" cy="177" r="8"/><circle cx="280" cy="142" r="8"/><circle cx="385" cy="116" r="8"/><circle cx="485" cy="78" r="8"/></g>
+    <g font-family="sans-serif" font-size="12" fill="#9daac0"><text x="62" y="285">OBSERVE</text><text x="265" y="285">UNDERSTAND</text><text x="485" y="285">ACT</text></g>
+    <rect x="378" y="31" width="170" height="30" rx="15" fill="#1f3045" stroke="#40536a"/><circle cx="396" cy="46" r="5" fill="#82e0c1"/><text x="409" y="50" fill="#dce5ee" font-size="12" font-family="sans-serif">Patterns, made visible</text>
+  </svg>
+</div>
+""", unsafe_allow_html=True)
+
+    st.markdown("")
+    if st.session_state.clean_df is not None:
+        active_df = st.session_state.clean_df
+        st.markdown("#### Your workspace is ready")
+        stats = st.columns(4)
+        stats[0].metric("Rows", f"{len(active_df):,}")
+        stats[1].metric("Columns", len(active_df.columns))
+        stats[2].metric("Missing cells", f"{int(active_df.isna().sum().sum()):,}")
+        stats[3].metric("Numeric fields", len(active_df.select_dtypes(include=np.number).columns))
+        st.caption("Continue in the sidebar to explore patterns, prepare data, or train a model.")
+    else:
+        st.markdown("##### A complete workflow, without the clutter")
+        stats = st.columns(4)
+        for col, value, label in zip(stats, ["3", "3", "5", "3"], ["File types", "Model families", "Chart types", "Export formats"]):
+            with col:
+                st.markdown(f"<div class='stat-box'><div class='stat-num'>{value}</div><div class='stat-label'>{label}</div></div>", unsafe_allow_html=True)
+
+        st.markdown("<br>", unsafe_allow_html=True)
+        st.markdown("#### Built for the full journey")
+        feature_cols = st.columns(4, gap="medium")
+        features = [
+            ("🧭", "Know your data", "Preview quality, missing values and distributions before choosing a direction."),
+            ("🪄", "Explore visually", "Build interactive charts and spot relationships with a few controls."),
+            ("🧪", "Model with context", "Compare practical model families and inspect holdout performance."),
+            ("🔎", "Explain the result", "Use feature explanations and export a report you can share."),
+        ]
+        for col, (icon, title, description) in zip(feature_cols, features):
+            with col:
+                st.markdown(f"<div class='feature-card'><div class='card-icon'>{icon}</div><div class='card-title'>{title}</div><div class='card-text'>{description}</div></div>", unsafe_allow_html=True)
+
+        st.markdown("<br>", unsafe_allow_html=True)
+        st.markdown("#### From raw file to useful signal")
+        workflow = st.columns(5, gap="small")
+        steps = [("01", "Import"), ("02", "Understand"), ("03", "Prepare"), ("04", "Model"), ("05", "Explain")]
+        for col, (number, label) in zip(workflow, steps):
+            with col:
+                st.markdown(f"<div class='workflow-step'><span>{number}</span>{label}</div>", unsafe_allow_html=True)
+        st.caption("Demo data is synthetic and generated locally. Model outputs are analytical aids, not guarantees.")
 
 elif choice == "📂  Upload Dataset":
     st.title("📂 Upload Dataset")
     uploaded_file = st.file_uploader("Upload your dataset (CSV or Excel)", type=['csv', 'xlsx', 'xls'])
     if uploaded_file:
         try:
-            if uploaded_file.name.endswith('.csv'):
+            if uploaded_file.name.lower().endswith('.csv'):
                 st.session_state.df = pd.read_csv(uploaded_file)
             else:
                 st.session_state.df = pd.read_excel(uploaded_file)
             st.session_state.clean_df = st.session_state.df.copy()
+            for key in ["model", "X_train", "X_test", "y_test", "y_pred", "target_col", "task_type", "features"]:
+                st.session_state[key] = None
             st.success("Dataset successfully loaded!")
             st.dataframe(st.session_state.df.head())
             st.write(f"Shape of dataset: {st.session_state.df.shape}")

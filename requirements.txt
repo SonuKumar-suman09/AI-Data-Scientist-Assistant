@@ -6,3 +6,5 @@ scikit-learn
 xgboost
 shap
 fpdf2
+openpyxl>=3.1
+xlrd>=2.0
