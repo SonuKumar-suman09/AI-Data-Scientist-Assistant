@@ -13,13 +13,7 @@ st.markdown("""
 .block-container,[data-testid="stMainBlockContainer"] { max-width:1440px; padding-top:4rem !important; padding-bottom:4rem; }
 [data-testid="stSidebar"] { background:#0d1322; border-right:1px solid var(--line); min-width:260px; max-width:300px; }
 [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p { color:var(--muted); }
-[data-testid="stSidebar"] div[role="radiogroup"] { gap:2px; }
-[data-testid="stSidebar"] div[role="radiogroup"] > label { position:relative; min-height:38px; border:1px solid transparent; border-radius:10px; padding:6px 10px; margin:0 0 2px; transition:background .18s ease,border-color .18s ease,transform .18s ease; }
-[data-testid="stSidebar"] div[role="radiogroup"] > label > div:first-child { display:none !important; }
-[data-testid="stSidebar"] div[role="radiogroup"] > label:hover { background:#18233a; border-color:#34415b; transform:translateX(2px); }
-[data-testid="stSidebar"] div[role="radiogroup"] > label:has(input:checked) { background:linear-gradient(90deg,rgba(255,128,103,.18),rgba(255,128,103,.05)); border-color:rgba(255,128,103,.3); box-shadow:inset 3px 0 #ff8067; }
-[data-testid="stSidebar"] div[role="radiogroup"] > label:has(input:checked) p { color:#ffd1c7 !important; font-weight:700; }
-[data-testid="stSidebar"] div[role="radiogroup"] > label p { color:#c2ccdc; font-size:13px; }
+
 .nav-group-label { color:#7e8da6; font-size:.65rem; font-weight:750; letter-spacing:.16em; text-transform:uppercase; margin:14px 0 4px 10px; }
 [data-testid="stSidebar"] div[data-testid="stRadio"] { margin-bottom:2px; }
 .hero-kicker { display:inline-block; margin:.55rem 0 .35rem; color:var(--mint); letter-spacing:.18em; text-transform:uppercase; font-size:.75rem; font-weight:700; }
@@ -42,6 +36,12 @@ p.hero-title span { color:var(--coral) !important; }
 div.stButton > button[kind="primary"] { background:var(--coral); border-color:var(--coral); color:#151624; font-weight:750; border-radius:10px; }
 div.stButton > button[kind="primary"]:hover { background:#ff9a84; border-color:#ff9a84; color:#151624; }
 div.stButton > button { border-radius:10px; }
+[data-testid="stSidebar"] div.stButton { margin:.06rem 0; }
+[data-testid="stSidebar"] div.stButton > button { justify-content:flex-start; text-align:left; min-height:38px; padding:0 .7rem; border:1px solid transparent; border-radius:10px; color:#c2ccdc; transition:background .18s,border-color .18s,transform .18s; }
+[data-testid="stSidebar"] div.stButton > button p { text-align:left; font-size:13px; }
+[data-testid="stSidebar"] div.stButton > button[kind="secondary"] { background:transparent; }
+[data-testid="stSidebar"] div.stButton > button[kind="secondary"]:hover { background:#18233a; border-color:#34415b; color:#f3f5fa; transform:translateX(2px); }
+[data-testid="stSidebar"] div.stButton > button[kind="primary"] { background:linear-gradient(90deg,rgba(255,128,103,.2),rgba(255,128,103,.07)); border-color:rgba(255,128,103,.32); color:#ffd1c7; box-shadow:inset 3px 0 #ff8067; font-weight:700; }
 [data-testid="stMetric"] { background:#151f33; border:1px solid #2c3953; border-radius:14px; padding:14px 16px; }
 [data-testid="stMetricLabel"] { color:#aeb9cc !important; }
 [data-testid="stMetricValue"] { color:#f4f2ed !important; }
@@ -49,10 +49,16 @@ h1,h2,h3 { letter-spacing:-.035em; color:#f5f2ed; }
 [data-testid="stTabs"] button[aria-selected="true"] { color:#ff9b84; }
 @media (max-width:900px) {
   .block-container,[data-testid="stMainBlockContainer"] {padding:3rem 1rem 3rem !important;}
+  [data-testid="stSidebar"] {min-width:240px !important; max-width:260px !important;}
   [data-testid="stMainBlockContainer"] [data-testid="stHorizontalBlock"] {flex-direction:column !important; gap:1rem !important;}
   [data-testid="stMainBlockContainer"] [data-testid="column"] {width:100% !important; flex:1 1 100% !important; margin-left:0 !important;}
   p.hero-title {font-size:clamp(2.35rem,6vw,3.4rem) !important;}
   .hero-art {min-height:220px;}
+}
+@media (max-width:520px) {
+  [data-testid="stSidebar"] {min-width:220px !important; max-width:240px !important;}
+  .block-container,[data-testid="stMainBlockContainer"] {padding:2.6rem .85rem 2.5rem !important;}
+  p.hero-title {font-size:clamp(2.2rem,9vw,3rem) !important;}
 }
 @media (max-width:520px) {
   .block-container,[data-testid="stMainBlockContainer"] {padding:2.6rem .85rem 2.5rem !important;}
@@ -78,20 +84,10 @@ NAVIGATION_GROUPS = {
 
 def _set_navigation_state(page: str) -> None:
     st.session_state.nav_choice = page
-    for group_key, (_, pages) in NAVIGATION_GROUPS.items():
-        widget_key = f"nav_{group_key}"
-        if widget_key in st.session_state:
-            st.session_state[widget_key] = page if page in pages else None
 
 
 def _navigate_to(page: str) -> None:
     _set_navigation_state(page)
-
-
-def _on_group_change(group_key: str) -> None:
-    selected_page = st.session_state.get(f"nav_{group_key}")
-    if selected_page:
-        _set_navigation_state(selected_page)
 
 
 def _load_demo_dataset() -> None:
@@ -129,22 +125,18 @@ st.sidebar.markdown("""
 # Group destinations into an active, accessible sidebar workbench.
 if "nav_choice" not in st.session_state:
     st.session_state.nav_choice = "🏠  Home"
-for group_key in NAVIGATION_GROUPS:
-    widget_key = f"nav_{group_key}"
-    if widget_key not in st.session_state:
-        st.session_state[widget_key] = None
 
 for group_key, (group_label, pages) in NAVIGATION_GROUPS.items():
     st.sidebar.markdown(f"<div class='nav-group-label'>{group_label}</div>", unsafe_allow_html=True)
-    st.sidebar.radio(
-        group_label,
-        pages,
-        index=None,
-        key=f"nav_{group_key}",
-        on_change=_on_group_change,
-        args=(group_key,),
-        label_visibility="collapsed",
-    )
+    for page_index, page in enumerate(pages):
+        st.sidebar.button(
+            page,
+            key=f"nav_button_{group_key}_{page_index}",
+            type="primary" if page == st.session_state.nav_choice else "secondary",
+            on_click=_navigate_to,
+            args=(page,),
+            use_container_width=True,
+        )
 
 choice = st.session_state.nav_choice
 
