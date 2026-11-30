@@ -38,12 +38,14 @@ div.stButton > button[kind="primary"]:hover { background:#ff9a84; border-color:#
 div.stButton > button { border-radius:10px; }
 [data-testid="stSidebar"] div[data-testid="stButton"] { margin:.12rem 0; }
 [data-testid="stSidebar"] div[data-testid="stButton"] > button {
- display:flex !important; justify-content:flex-start !important; text-align:left !important;
+ display:block !important; text-align:left !important;
  min-height:40px; padding:0 .75rem !important; border:1px solid transparent;
  border-radius:11px; color:#c2ccdc; transition:background .18s,border-color .18s,transform .18s,box-shadow .18s;
 }
+[data-testid="stSidebar"] div[data-testid="stButton"] > button div,
 [data-testid="stSidebar"] div[data-testid="stButton"] > button p {
- width:100% !important; text-align:left !important; font-size:13px; margin:0 !important;
+ width:100% !important; text-align:left !important; justify-content:flex-start !important;
+ font-size:13px; margin:0 !important;
 }
 [data-testid="stSidebar"] div[data-testid="stButton"] > button[kind="secondary"] { background:transparent; }
 [data-testid="stSidebar"] div[data-testid="stButton"] > button[kind="secondary"]:hover {
@@ -65,10 +67,12 @@ h1,h2,h3 { letter-spacing:-.035em; color:#f5f2ed; }
 @media (max-width:900px) {
   .block-container,[data-testid="stMainBlockContainer"] {padding:3.1rem 1.25rem 3rem !important;}
   [data-testid="stHorizontalBlock"] {flex-direction:column !important; align-items:stretch !important; gap:1rem !important;}
+  [data-testid="stHorizontalBlock"] {display:flex !important; flex-wrap:wrap !important;}
   [data-testid="stHorizontalBlock"] > [data-testid="column"] {
     width:100% !important; min-width:100% !important; max-width:100% !important;
-    flex:1 1 100% !important; margin:0 !important;
+    flex:0 0 100% !important; margin:0 !important; padding:0 !important;
   }
+  [data-testid="stSidebar"] div[data-testid="stButton"] > button p {text-align:left !important;}
   p.hero-title {font-size:clamp(1.9rem,4.6vw,2.55rem) !important; line-height:1.08 !important;}
   .hero-kicker {font-size:.65rem; letter-spacing:.12em;}
   .hero-art {min-height:220px;}
