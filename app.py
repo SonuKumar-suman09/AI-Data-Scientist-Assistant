@@ -19,8 +19,8 @@ div[role="radiogroup"] > label:has(input:checked) { background:#28253a; border-c
 div[role="radiogroup"] > label:has(input:checked) p { color:#ff9b84 !important; font-weight:700; }
 div[role="radiogroup"] > label p { color:#dce3ef; font-size:14px; }
 .hero-kicker { display:inline-block; color:var(--mint); letter-spacing:.18em; text-transform:uppercase; font-size:.75rem; font-weight:700; }
-.hero-title { font-size:clamp(2.5rem,5.4vw,4.8rem); line-height:1.02; letter-spacing:-.06em; color:#f5f2ed; font-weight:780; margin:.55rem 0 .85rem; }
-.hero-title span { color:var(--coral); }
+p.hero-title { font-size:clamp(3.25rem,6vw,5rem) !important; line-height:1.02 !important; letter-spacing:-.06em !important; color:#f5f2ed !important; font-weight:800 !important; margin:.55rem 0 .85rem !important; }
+p.hero-title span { color:var(--coral) !important; }
 .hero-copy { color:#aeb9cc; font-size:1.08rem; line-height:1.75; max-width:44rem; }
 .hero-art { min-height:315px; border:1px solid #35425d; border-radius:24px; overflow:hidden; background:linear-gradient(145deg,rgba(30,42,67,.94),rgba(15,22,39,.8)); padding:1.2rem; }
 .hero-art-label { color:#aeb9cc; font-size:.78rem; letter-spacing:.12em; text-transform:uppercase; }
@@ -81,10 +81,12 @@ def _load_demo_dataset() -> None:
 
 # Sidebar Navigation Header
 st.sidebar.markdown("""
-<div style='display: flex; align-items: center; margin-bottom: 10px; margin-left: 12px;'>
-    <span style='font-size: 24px; margin-right: 10px;'>🪸</span>
-    <span style='font-size: 18px; font-weight: bold; color: white;'>Signal Studio</span>
-<div style='margin:2px 0 0 46px; color:#9daac0; font-size:11px; letter-spacing:.08em;'>DATA, DECODED</div>
+<div style='display:flex; align-items:center; gap:12px; margin:4px 0 18px 8px;'>
+    <span style='font-size:26px; flex:0 0 auto;'>🪸</span>
+    <div style='min-width:0;'>
+        <div style='font-size:18px; line-height:1.2; font-weight:750; color:#f5f2ed; white-space:nowrap;'>Signal Studio</div>
+        <div style='margin-top:4px; color:#9daac0; font-size:10px; letter-spacing:.14em;'>DATA · DECODED</div>
+    </div>
 </div>
 """, unsafe_allow_html=True)
 
