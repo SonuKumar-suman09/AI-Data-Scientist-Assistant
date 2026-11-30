@@ -3,7 +3,7 @@ import pandas as pd
 import numpy as np
 import pickle
 
-st.set_page_config(page_title="Signal Studio | AI Data Scientist", layout="wide", page_icon="🪸", initial_sidebar_state="expanded")
+st.set_page_config(page_title="Signal Studio | AI Data Scientist", layout="wide", page_icon="🪸", initial_sidebar_state="auto")
 
 # Signal Studio visual system: editorial midnight canvas with coral + mint accents.
 st.markdown("""
@@ -13,11 +13,15 @@ st.markdown("""
 .block-container,[data-testid="stMainBlockContainer"] { max-width:1440px; padding-top:4rem !important; padding-bottom:4rem; }
 [data-testid="stSidebar"] { background:#0d1322; border-right:1px solid var(--line); min-width:260px; max-width:300px; }
 [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p { color:var(--muted); }
-div[role="radiogroup"] > label { border:1px solid transparent; border-radius:10px; padding:7px 10px; transition:all .18s ease; }
-div[role="radiogroup"] > label:hover { background:#18233a; border-color:#293650; }
-div[role="radiogroup"] > label:has(input:checked) { background:#28253a; border-color:#52445b; }
-div[role="radiogroup"] > label:has(input:checked) p { color:#ff9b84 !important; font-weight:700; }
-div[role="radiogroup"] > label p { color:#dce3ef; font-size:14px; }
+[data-testid="stSidebar"] div[role="radiogroup"] { gap:2px; }
+[data-testid="stSidebar"] div[role="radiogroup"] > label { position:relative; min-height:38px; border:1px solid transparent; border-radius:10px; padding:6px 10px; margin:0 0 2px; transition:background .18s ease,border-color .18s ease,transform .18s ease; }
+[data-testid="stSidebar"] div[role="radiogroup"] > label > div:first-child { display:none !important; }
+[data-testid="stSidebar"] div[role="radiogroup"] > label:hover { background:#18233a; border-color:#34415b; transform:translateX(2px); }
+[data-testid="stSidebar"] div[role="radiogroup"] > label:has(input:checked) { background:linear-gradient(90deg,rgba(255,128,103,.18),rgba(255,128,103,.05)); border-color:rgba(255,128,103,.3); box-shadow:inset 3px 0 #ff8067; }
+[data-testid="stSidebar"] div[role="radiogroup"] > label:has(input:checked) p { color:#ffd1c7 !important; font-weight:700; }
+[data-testid="stSidebar"] div[role="radiogroup"] > label p { color:#c2ccdc; font-size:13px; }
+.nav-group-label { color:#7e8da6; font-size:.65rem; font-weight:750; letter-spacing:.16em; text-transform:uppercase; margin:14px 0 4px 10px; }
+[data-testid="stSidebar"] div[data-testid="stRadio"] { margin-bottom:2px; }
 .hero-kicker { display:inline-block; margin:.55rem 0 .35rem; color:var(--mint); letter-spacing:.18em; text-transform:uppercase; font-size:.75rem; font-weight:700; }
 p.hero-title { font-size:clamp(2.65rem,4.4vw,4.1rem) !important; line-height:1.04 !important; letter-spacing:-.055em !important; color:#f5f2ed !important; font-weight:800 !important; margin:.55rem 0 .85rem !important; }
 p.hero-title span { color:var(--coral) !important; }
@@ -43,7 +47,17 @@ div.stButton > button { border-radius:10px; }
 [data-testid="stMetricValue"] { color:#f4f2ed !important; }
 h1,h2,h3 { letter-spacing:-.035em; color:#f5f2ed; }
 [data-testid="stTabs"] button[aria-selected="true"] { color:#ff9b84; }
-@media (max-width:760px) { .block-container,[data-testid="stMainBlockContainer"] {padding:3rem 1rem 3rem !important;} p.hero-title {font-size:clamp(2.35rem,8.5vw,3.4rem) !important;} .hero-art {min-height:220px;} }
+@media (max-width:900px) {
+  .block-container,[data-testid="stMainBlockContainer"] {padding:3rem 1rem 3rem !important;}
+  [data-testid="stMainBlockContainer"] [data-testid="stHorizontalBlock"] {flex-direction:column !important; gap:1rem !important;}
+  [data-testid="stMainBlockContainer"] [data-testid="column"] {width:100% !important; flex:1 1 100% !important; margin-left:0 !important;}
+  p.hero-title {font-size:clamp(2.35rem,6vw,3.4rem) !important;}
+  .hero-art {min-height:220px;}
+}
+@media (max-width:520px) {
+  .block-container,[data-testid="stMainBlockContainer"] {padding:2.6rem .85rem 2.5rem !important;}
+  p.hero-title {font-size:clamp(2.2rem,9vw,3rem) !important;}
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -54,8 +68,30 @@ for key in session_keys:
         st.session_state[key] = None
 
 
-def _navigate_to(page: str) -> None:
+NAVIGATION_GROUPS = {
+    "start": ("Start here", ["🏠  Home", "📂  Upload Dataset"]),
+    "data": ("Data workspace", ["🧹  Data Cleaning", "⚙️  Feature Engineering", "📈  Exploratory Analysis", "📉  Interactive Charts"]),
+    "models": ("Machine learning", ["🧠  Machine Learning", "⚖️  Model Comparison", "🎯  Predictions"]),
+    "insights": ("Understand & export", ["🔍  Explainable AI", "💡  AI Insights", "📄  PDF Report", "⬇️  Download Results"]),
+}
+
+
+def _set_navigation_state(page: str) -> None:
     st.session_state.nav_choice = page
+    for group_key, (_, pages) in NAVIGATION_GROUPS.items():
+        widget_key = f"nav_{group_key}"
+        if widget_key in st.session_state:
+            st.session_state[widget_key] = page if page in pages else None
+
+
+def _navigate_to(page: str) -> None:
+    _set_navigation_state(page)
+
+
+def _on_group_change(group_key: str) -> None:
+    selected_page = st.session_state.get(f"nav_{group_key}")
+    if selected_page:
+        _set_navigation_state(selected_page)
 
 
 def _load_demo_dataset() -> None:
@@ -76,7 +112,7 @@ def _load_demo_dataset() -> None:
     st.session_state.clean_df = demo.copy()
     for key in ["model", "X_train", "X_test", "y_test", "y_pred", "target_col", "task_type", "features"]:
         st.session_state[key] = None
-    st.session_state.nav_choice = "📈  Exploratory Analysis"
+    _set_navigation_state("📈  Exploratory Analysis")
 
 
 # Sidebar Navigation Header
@@ -90,31 +126,27 @@ st.sidebar.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-# Navigation: only real destinations belong in the control.
-navigation_options = [
-    "🏠  Home",
-    "📂  Upload Dataset",
-    "🧹  Data Cleaning",
-    "⚙️  Feature Engineering",
-    "📈  Exploratory Analysis",
-    "📉  Interactive Charts",
-    "🧠  Machine Learning",
-    "⚖️  Model Comparison",
-    "🎯  Predictions",
-    "🔍  Explainable AI",
-    "💡  AI Insights",
-    "📄  PDF Report",
-    "⬇️  Download Results",
-]
+# Group destinations into an active, accessible sidebar workbench.
 if "nav_choice" not in st.session_state:
-    st.session_state.nav_choice = navigation_options[0]
-choice_raw = st.sidebar.radio(
-    "Workspace",
-    navigation_options,
-    key="nav_choice",
-    label_visibility="collapsed",
-)
-choice = choice_raw.strip()
+    st.session_state.nav_choice = "🏠  Home"
+for group_key in NAVIGATION_GROUPS:
+    widget_key = f"nav_{group_key}"
+    if widget_key not in st.session_state:
+        st.session_state[widget_key] = None
+
+for group_key, (group_label, pages) in NAVIGATION_GROUPS.items():
+    st.sidebar.markdown(f"<div class='nav-group-label'>{group_label}</div>", unsafe_allow_html=True)
+    st.sidebar.radio(
+        group_label,
+        pages,
+        index=None,
+        key=f"nav_{group_key}",
+        on_change=_on_group_change,
+        args=(group_key,),
+        label_visibility="collapsed",
+    )
+
+choice = st.session_state.nav_choice
 
 # --- Sidebar Footer ---
 st.sidebar.markdown("<br><hr style='border-color: #334155;'>", unsafe_allow_html=True)
